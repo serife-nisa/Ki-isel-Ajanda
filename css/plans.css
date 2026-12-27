@@ -1,0 +1,36 @@
+.hand { font-family:Caveat, cursive; font-weight:700; }
+.segments { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; border:1px solid var(--border); border-radius:14px; padding:4px; background:var(--card); }
+.segments button { background:none; border:0; border-radius:10px; padding:8px 2px; font-size:.85rem; }
+.segments button[aria-pressed="true"] { background:var(--primary); color:var(--on-primary); font-weight:600; }
+.period { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.period h2 { margin:0; font-size:1.6rem; text-align:center; }
+.stack { display:flex; flex-direction:column; gap:10px; }
+.nowrap { flex-wrap:nowrap; }
+
+/* Defter sayfası: solda kenar çizgisi, satır çizgileri */
+.notebook { position:relative; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 14px 16px 42px; }
+.notebook::before { content:""; position:absolute; top:0; bottom:0; left:30px; border-left:2px solid var(--primary); opacity:.25; }
+.lines { list-style:none; margin:12px 0; padding:0; min-height:192px; line-height:32px;
+  background:repeating-linear-gradient(transparent 0 31px, var(--border) 31px 32px); }
+.lines li { display:flex; align-items:flex-start; gap:8px; }
+.lines label { flex:1; min-width:0; display:flex; gap:8px; overflow-wrap:anywhere; font:600 1.3rem/32px Caveat, cursive; }
+.lines input { width:18px; height:18px; flex:none; margin:7px 0 0; accent-color:var(--primary); }
+.lines .done span { text-decoration:line-through; opacity:.6; }
+.lines .link { line-height:32px; padding:0; }
+
+/* Vizyon panosu: hafif eğik polaroidler ve bant */
+.board-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px 12px; padding-top:8px; }
+.polaroid { position:relative; margin:0; min-width:0; background:var(--card); border:1px solid var(--border); border-radius:4px; padding:10px; text-align:center; transform:rotate(-1.5deg); }
+.polaroid:nth-child(even) { transform:rotate(1.5deg); }
+.polaroid::after { content:""; position:absolute; top:-8px; left:35%; width:30%; height:16px; background:var(--border); opacity:.8; }
+.polaroid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
+.polaroid figcaption { font-size:1.35rem; line-height:1.2; margin:8px 0; overflow-wrap:anywhere; }
+.polaroid .link { margin:0 5px; }
+.polaroid.done img { opacity:.6; }
+
+/* İstek listesi: kesik çizgili alışveriş etiketi */
+.wishes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.wish { display:flex; gap:12px; align-items:center; background:var(--card); border:2px dashed var(--border); border-radius:16px 40px 40px 16px; padding:12px 20px 12px 12px; }
+.wish > div { min-width:0; }
+.wish img { width:72px; height:72px; object-fit:cover; border-radius:12px; flex:none; }
+.wish.done .strong { text-decoration:line-through; opacity:.6; }

@@ -1,0 +1,21 @@
+/* Tüm renkler burada. Yeni tema: bir blok ekle, js/theme.js listesine yaz. */
+:root, :root[data-palette="navy"] {
+  --bg:#F5F0E6; --card:#FAF8F4; --primary:#1B2A4A; --on-primary:#FAF8F4;
+  --text:#1B2A4A; --muted:#5F6675; --border:#D6CBBF; color-scheme:light;
+}
+:root[data-palette="sage"] {
+  --bg:#EFF0E6; --card:#FAFAF4; --primary:#4A6150; --on-primary:#FAFAF4;
+  --text:#26332A; --muted:#5C685F; --border:#CBD1BF; color-scheme:light;
+}
+:root[data-palette="burgundy"] {
+  --bg:#F4ECE2; --card:#FBF7F2; --primary:#6B1F2E; --on-primary:#FBF7F2;
+  --text:#3D1620; --muted:#765A60; --border:#D9C6B8; color-scheme:light;
+}
+:root[data-palette="dark"] {
+  --bg:#12151C; --card:#1B1F29; --primary:#C9D3EA; --on-primary:#12151C;
+  --text:#ECEEF3; --muted:#A0A7B8; --border:#313746; color-scheme:dark;
+}
+
+/* Grafik renkleri (renk körlüğüne karşı kontrol edildi) */
+:root { --cat-1:#257de0; --cat-2:#f47230; --cat-3:#00b894; --cat-4:#f2a600; --cat-5:#ee7fac; --cat-6:#008a17; --cat-7:#6a4ce2; }
+:root[data-palette="dark"] { --cat-1:#338ced; --cat-2:#e76624; --cat-3:#00a888; --cat-4:#d28e05; --cat-5:#e24d8b; --cat-6:#0aac23; --cat-7:#9887ef; }

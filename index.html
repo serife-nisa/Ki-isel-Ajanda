@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ajandam</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1B2A4A">
+<meta name="claude:search" content="Ajandam is a mobile-first Turkish daily planner. Track small daily wins, mood, notes and routines, log work or study hours, review past days and play a 4x4 mini sudoku, with four color themes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/plans.css">
+<link rel="stylesheet" href="css/budget.css">
+<link rel="stylesheet" href="css/journal.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div>
+      <p id="date" class="muted"></p>
+      <h1 id="greeting"></h1>
+      <p id="greeting-note" class="muted"></p>
+    </div>
+    <div class="theme">
+      <button id="theme-btn" class="icon-btn" aria-label="Tema seç" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.5-1.2-2.6 0-.8.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>
+      </button>
+      <div id="theme-menu" class="theme-menu" hidden></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-home" class="tab">
+      <article class="card hero">
+        <h2>Yapılanlar</h2>
+        <form id="win-form" class="row">
+          <input id="win-input" maxlength="100" placeholder="Bugün ne yaptın?" aria-label="Yapılan ekle">
+          <button class="btn invert">Ekle</button>
+        </form>
+        <ul id="win-list" class="list"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Bugün nasılsın?</h2>
+        <div id="moods" class="moods"></div>
+        <div id="why-box" hidden>
+          <label for="why" id="why-label" class="why-label">Neden?</label>
+          <textarea id="why" rows="2" placeholder="Seni böyle hissettiren ne?"></textarea>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2><label for="note">Kendime not</label></h2>
+        <textarea id="note" rows="3" placeholder="Bugün kendine ne söylemek istersin?"></textarea>
+      </article>
+
+      <div id="routines" class="pills"></div>
+
+      <article class="card">
+        <h2>Çalışma süresi</h2>
+        <p class="muted">Bugün toplam (iş / ders)</p>
+        <p id="work-total" class="big"></p>
+        <button id="work-toggle" class="btn"></button>
+        <form id="work-form" class="work-form">
+          <label class="muted">Saat<input id="work-hours" type="number" min="0" max="24" inputmode="numeric"></label>
+          <label class="muted">Dakika<input id="work-minutes" type="number" min="0" max="59" inputmode="numeric"></label>
+          <button class="btn small" value="add">Ekle</button>
+          <button class="btn small ghost" value="set">Toplamı değiştir</button>
+        </form>
+      </article>
+
+      <div class="grid">
+        <article class="card tile wide">
+          <h3>Genel bakiye</h3>
+          <p id="budget-balance" class="big"></p>
+          <p id="budget-detail" class="muted"></p>
+        </article>
+        <article class="card tile">
+          <h3>Okuduğum kitap</h3>
+          <div id="home-book" class="tile"></div>
+        </article>
+        <article class="card tile">
+          <h3>Son izlediğim</h3>
+          <div id="home-show" class="tile"></div>
+        </article>
+        <article class="card tile wide">
+          <h3>Döngü günü</h3>
+          <p id="cycle-day" class="big"></p>
+          <label class="muted" for="cycle-start">Son başlangıç tarihi</label>
+          <input id="cycle-start" type="date">
+        </article>
+      </div>
+
+      <button id="game-open" class="card game-card">
+        <span><strong>Mini Beyin Egzersizi</strong><br><span class="muted">4×4 kısa bir mola</span></span>
+        <span class="btn small">Oyna</span>
+      </button>
+    </section>
+
+    <section id="tab-plans" class="tab" hidden>
+      <div id="plan-tabs" class="segments">
+        <button data-view="week" aria-pressed="true">Hafta</button>
+        <button data-view="month" aria-pressed="false">Ay</button>
+        <button data-view="vision" aria-pressed="false">Vizyon</button>
+        <button data-view="wish" aria-pressed="false">İstekler</button>
+      </div>
+
+      <article class="notebook" data-panel="week"></article>
+      <article class="notebook" data-panel="month" hidden></article>
+
+      <div data-panel="vision" class="tab" hidden>
+        <div class="period"><button id="year-prev" class="icon-btn" aria-label="Önceki yıl">‹</button><h2 id="year-title" class="hand"></h2><button id="year-next" class="icon-btn" aria-label="Sonraki yıl">›</button></div>
+        <form id="vision-form" class="card stack">
+          <input id="vision-text" maxlength="80" placeholder="Bu yılki büyük hedefin" aria-label="Büyük hedef" required>
+          <label class="muted">Görsel (isteğe bağlı)<input id="vision-image" type="file" accept="image/*"></label>
+          <button class="btn">Panoya as</button>
+        </form>
+        <div id="vision-board" class="board-grid"></div>
+      </div>
+
+      <div data-panel="wish" class="tab" hidden>
+        <form id="wish-form" class="card stack">
+          <input id="wish-text" maxlength="80" placeholder="Ne almak istiyorsun?" aria-label="İstek" required>
+          <div class="row nowrap">
+            <input id="wish-price" type="number" min="0" inputmode="decimal" placeholder="Fiyat (₺)" aria-label="Fiyat">
+            <select id="wish-kind" aria-label="Tür"><option value="need">İhtiyaç</option><option value="joy">Heves</option></select>
+          </div>
+          <label class="muted">Görsel (isteğe bağlı)<input id="wish-image" type="file" accept="image/*"></label>
+          <button class="btn">Listeye ekle</button>
+        </form>
+        <ul id="wish-list" class="wishes"></ul>
+      </div>
+      <p id="plan-error" class="muted" role="alert"></p>
+    </section>
+    <section id="tab-budget" class="tab" hidden>
+      <article class="card hero">
+        <p>Genel bakiye</p>
+        <p id="balance" class="big"></p>
+        <p id="month-summary"></p>
+      </article>
+
+      <form id="money-form" class="card stack">
+        <div class="segments two">
+          <label><input type="radio" name="type" value="expense" checked><span>Gider</span></label>
+          <label><input type="radio" name="type" value="income"><span>Gelir</span></label>
+        </div>
+        <fieldset id="categories" class="chips"></fieldset>
+        <input id="money-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar (₺)" aria-label="Tutar" required>
+        <input id="money-note" maxlength="80" aria-label="Açıklama">
+        <label class="muted">Tarih<input id="money-date" type="date" required></label>
+        <button class="btn">Ekle</button>
+      </form>
+
+      <article class="card">
+        <h2>Harcamalarım nereye gidiyor?</h2>
+        <div id="range" class="segments two">
+          <button data-range="month" aria-pressed="true">Bu ay</button>
+          <button data-range="all" aria-pressed="false">Tümü</button>
+        </div>
+        <p id="top-category" class="strong"></p>
+        <div id="chart" class="chart"></div>
+        <ul id="legend" class="money-list"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Hareketler</h2>
+        <ul id="entries" class="money-list"></ul>
+      </article>
+    </section>
+    <section id="tab-journal" class="tab" hidden>
+      <div id="journal-tabs" class="segments">
+        <button data-view="books" aria-pressed="true">Kitaplar</button>
+        <button data-view="shows" aria-pressed="false">İzlediklerim</button>
+        <button data-view="questions" aria-pressed="false">Sorular</button>
+        <button data-view="diary" aria-pressed="false">Günlüğüm</button>
+      </div>
+
+      <div data-panel="books" class="tab">
+        <form id="book-form" class="card stack">
+          <input id="book-title" maxlength="80" placeholder="Kitabın adı" aria-label="Kitabın adı" required>
+          <select id="book-status" aria-label="Durum"><option value="reading">Okuyorum</option><option value="finished">Okudum</option><option value="dropped">Yarım bıraktım</option></select>
+          <label class="muted">Kapak görseli (isteğe bağlı)<input id="book-image" type="file" accept="image/*"></label>
+          <button class="btn">Rafa koy</button>
+          <p class="form-error muted" role="alert"></p>
+        </form>
+        <div id="shelves" class="bookcase"></div>
+      </div>
+
+      <div data-panel="shows" class="tab" hidden>
+        <form id="show-form" class="card stack">
+          <input id="show-title" maxlength="80" placeholder="Ne izledin?" aria-label="İzlediğin şeyin adı" required>
+          <label class="muted">Afiş görseli (isteğe bağlı)<input id="show-image" type="file" accept="image/*"></label>
+          <button class="btn">Duvara as</button>
+          <p class="form-error muted" role="alert"></p>
+        </form>
+        <div id="papers" class="papers" aria-label="Duvar kağıdı">
+          <button data-paper="brick">Tuğla</button>
+          <button data-paper="stripes">Çizgili</button>
+          <button data-paper="stars">Yıldızlı gece</button>
+        </div>
+        <div id="wall" class="wall"></div>
+      </div>
+
+      <div data-panel="questions" class="tab" hidden>
+        <article class="card">
+          <p id="question-category" class="muted"></p>
+          <p id="question-text" class="question"></p>
+          <textarea id="answer" rows="6" placeholder="Aklından geçtiği gibi yaz." aria-labelledby="question-text"></textarea>
+          <p class="muted">Yazdıkça kaydedilir.</p>
+          <div class="row nowrap">
+            <button id="question-prev" class="btn ghost" aria-label="Önceki soru">‹</button>
+            <button id="question-random" class="btn ghost grow">Rastgele</button>
+            <button id="question-next" class="btn grow">Sıradaki soru</button>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Cevaplarım</h2>
+          <p id="question-count" class="muted"></p>
+          <div id="answers"></div>
+        </article>
+      </div>
+
+      <div data-panel="diary" class="tab" hidden>
+        <article class="page">
+          <label class="muted">Sayfa tarihi<input id="diary-date" type="date"></label>
+          <h2 id="diary-title" class="hand"></h2>
+          <textarea id="diary-text" placeholder="Bugün neler yaşadın?" aria-label="Günlük yazısı"></textarea>
+        </article>
+      </div>
+    </section>
+    <section id="tab-settings" class="tab" hidden>
+      <button id="archive-open" class="card game-card">
+        <span><strong>Geçmiş günler</strong><br><span class="muted">Günlerini nasıl geçirdiğine bak</span></span>
+        <span class="btn small">Aç</span>
+      </button>
+      <article class="card stack">
+        <h2>Yedekleme</h2>
+        <p class="muted">Kayıtların yalnızca bu cihazda duruyor. Ara sıra yedek al. Yedek dosyası şifresizdir, güvendiğin bir yerde sakla.</p>
+        <button id="backup-save" class="btn" type="button">Yedek al</button>
+        <label class="muted">Yedekten geri yükle<input id="backup-file" type="file" accept=".json,application/json"></label>
+        <button id="backup-restore" class="btn ghost" type="button" hidden>Mevcut kayıtların yerine yükle</button>
+        <p id="backup-status" class="muted" role="status"></p>
+      </article>
+    </section>
+  </main>
+
+  <nav id="nav" class="nav">
+    <button data-tab="home" aria-current="page">Ana Sayfa</button>
+    <button data-tab="plans">Planlar</button>
+    <button data-tab="budget">Bütçe</button>
+    <button data-tab="journal">Günlük</button>
+    <button data-tab="settings">Ayarlar</button>
+  </nav>
+</div>
+
+<dialog id="game" aria-labelledby="game-title">
+  <div class="row between"><h2 id="game-title">Mini Beyin Egzersizi</h2><button id="game-close" class="icon-btn" aria-label="Kapat">✕</button></div>
+  <p id="game-status" class="muted" aria-live="polite"></p>
+  <div id="board" class="board"></div>
+  <div id="numpad" class="numpad"></div>
+  <div class="row"><button id="game-reset" class="btn ghost grow">Sıfırla</button><button id="game-next" class="btn grow">Sonraki</button></div>
+</dialog>
+
+<dialog id="archive" aria-labelledby="archive-title">
+  <div class="row between"><h2 id="archive-title">Geçmiş günler</h2><button id="archive-close" class="icon-btn" aria-label="Kapat">✕</button></div>
+  <label class="muted" for="archive-date">Gün seç</label>
+  <select id="archive-date"></select>
+  <dl id="archive-detail"></dl>
+</dialog>
+
+<dialog id="item" aria-labelledby="item-title">
+  <div class="row between nowrap"><h2 id="item-title"></h2><button id="item-close" class="icon-btn" aria-label="Kapat">✕</button></div>
+  <div class="stack">
+    <label id="item-status-box" class="muted">Durum<select id="item-status"><option value="reading">Okuyorum</option><option value="finished">Okudum</option><option value="dropped">Yarım bıraktım</option></select></label>
+    <button id="item-latest" class="btn ghost" type="button"></button>
+    <textarea id="item-note" rows="5" aria-label="Notum"></textarea>
+    <label class="muted">Görseli değiştir<input id="item-image" type="file" accept="image/*"></label>
+    <p id="item-error" class="muted" role="alert"></p>
+    <div id="item-delete"></div>
+  </div>
+</dialog>
+
+<script src="js/store.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/greeting.js"></script>
+<script src="js/images.js"></script>
+<script src="js/home/wins.js"></script>
+<script src="js/home/daily.js"></script>
+<script src="js/home/work.js"></script>
+<script src="js/home/summary.js"></script>
+<script src="js/home/sudoku.js"></script>
+<script src="js/home/archive.js"></script>
+<script src="js/plans/goals.js"></script>
+<script src="js/plans/vision.js"></script>
+<script src="js/plans/wishlist.js"></script>
+<script src="js/budget/categories.js"></script>
+<script src="js/budget/chart.js"></script>
+<script src="js/budget/budget.js"></script>
+<script src="js/journal/questions-data.js"></script>
+<script src="js/journal/questions.js"></script>
+<script src="js/journal/diary.js"></script>
+<script src="js/journal/library.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
